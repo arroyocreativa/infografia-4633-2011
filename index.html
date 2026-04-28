@@ -24,17 +24,16 @@
        ============================================================ */
     .infografia {
       position: relative;
-      width: 100%;
-      max-width: 768px;
+      width: 768px;
+      height: 1376px;
     }
 
-    /* Imagen base: la gráfica original, escala al 100% del ancho */
-    .arbol-img {
+    /* Lienzo fijo: dos capas de imagen pintadas con drawImage */
+    #lienzo {
       display: block;
-      width: 100%;
-      height: auto;
+      width: 768px;
+      height: 1376px;
       user-select: none;
-      -webkit-user-drag: none;
     }
 
     /* ============================================================
@@ -71,36 +70,40 @@
     /* top/left = centroide de la hoja en % de 768×1376               */
     /* width/height = tamaño del hotspot en % del contenedor           */
 
-    /* 1. Otros Principios Rectores — copa superior grande */
-    .h-1  { top: 10%;   left: 50%;   width: 43%; height: 11%;  --rot: 0deg; }
-    /* 2. Libre Determinación — nivel alto, centro-izquierda */
-    .h-2  { top: 17%;   left: 36%;   width: 22%; height: 5%;   --rot: -5deg; }
-    /* 3. Respeto a la Ley de Origen... — nivel alto, extremo izquierdo */
-    .h-3  { top: 19%;   left: 18%;   width: 27%; height: 8.5%; --rot: -12deg; }
-    /* 4. Interculturalidad — nivel alto, extremo derecho */
-    .h-4  { top: 17.5%; left: 80%;   width: 25%; height: 6.5%; --rot: 10deg; }
-    /* 5. Buena Fe — nivel medio-alto, centro-izquierda */
-    .h-5  { top: 24.5%; left: 35%;   width: 17%; height: 4.5%; --rot: -6deg; }
-    /* 6. Acción sin Daño — nivel medio-alto, centro-derecha */
-    .h-6  { top: 24.5%; left: 56%;   width: 19%; height: 6%;   --rot: 5deg; }
-    /* 7. Identidad Cultural — nivel medio, extremo izquierdo */
-    .h-7  { top: 31%;   left: 15%;   width: 22%; height: 4.5%; --rot: -12deg; }
-    /* 8. Pro Derechos Humanos de los Pueblos Indígenas — centro */
-    .h-8  { top: 35.5%; left: 60%;   width: 23%; height: 7.5%; --rot: 0deg; }
-    /* 9. Corresponsabilidad — nivel medio, extremo derecho */
-    .h-9  { top: 31%;   left: 81%;   width: 22%; height: 5%;   --rot: 12deg; }
-    /* 10. Oralidad — nivel medio-bajo, extremo izquierdo */
-    .h-10 { top: 38%;   left: 13%;   width: 17%; height: 4.5%; --rot: -8deg; }
-    /* 11. Colaboración y Coordinación — nivel medio-bajo, derecha */
-    .h-11 { top: 37.5%; left: 81%;   width: 24%; height: 5.8%; --rot: 8deg; }
-    /* 12. Comunicación Plena — nivel bajo, izquierda */
-    .h-12 { top: 44%;   left: 15%;   width: 23%; height: 4.5%; --rot: -10deg; }
-    /* 13. Convivencia y No Repetición — nivel bajo, derecha */
-    .h-13 { top: 43.5%; left: 81%;   width: 24%; height: 5.8%; --rot: 10deg; }
-    /* 14. Intervención en Pueblos en Contacto Inicial... — base izquierda */
-    .h-14 { top: 56%;   left: 17%;   width: 27%; height: 8.4%; --rot: -8deg; }
-    /* 15. Mitigación de Vulnerabilidades... — base derecha */
-    .h-15 { top: 56.5%; left: 83%;   width: 27%; height: 8.7%; --rot: 8deg; }
+    /* Posiciones derivadas del centroide real de cada bloque de texto en
+       capa2_textos.png (768×1376). Tamaño = bounding box del texto +
+       margen para una superficie de click cómoda. */
+
+    /* 1. Otros Principios Rectores — copa superior */
+    .h-1  { top: 11.3%; left: 50.0%; width: 22%; height: 9%;   --rot: 0deg; }
+    /* 2. Libre Determinación */
+    .h-2  { top: 23.1%; left: 40.3%; width: 22%; height: 6%;   --rot: 0deg; }
+    /* 3. Respeto a la Ley de Origen... */
+    .h-3  { top: 27.1%; left: 20.8%; width: 24%; height: 11%;  --rot: -8deg; }
+    /* 4. Interculturalidad */
+    .h-4  { top: 25.4%; left: 79.9%; width: 24%; height: 5%;   --rot: 8deg; }
+    /* 5. Buena Fe */
+    .h-5  { top: 32.7%; left: 41.9%; width: 17%; height: 5%;   --rot: 0deg; }
+    /* 6. Acción sin Daño */
+    .h-6  { top: 32.7%; left: 59.0%; width: 17%; height: 6%;   --rot: 0deg; }
+    /* 7. Identidad Cultural */
+    .h-7  { top: 37.6%; left: 19.3%; width: 17%; height: 6%;   --rot: -10deg; }
+    /* 8. Pro Derechos Humanos de los Pueblos Indígenas */
+    .h-8  { top: 43.9%; left: 60.0%; width: 21%; height: 9%;   --rot: 0deg; }
+    /* 9. Corresponsabilidad */
+    .h-9  { top: 36.7%; left: 82.2%; width: 26%; height: 5%;   --rot: 10deg; }
+    /* 10. Oralidad */
+    .h-10 { top: 45.7%; left: 19.9%; width: 16%; height: 5%;   --rot: -10deg; }
+    /* 11. Colaboración y Coordinación */
+    .h-11 { top: 45.1%; left: 81.9%; width: 22%; height: 6%;   --rot: 8deg; }
+    /* 12. Comunicación Plena */
+    .h-12 { top: 54.2%; left: 22.0%; width: 22%; height: 6%;   --rot: -10deg; }
+    /* 13. Convivencia y No Repetición */
+    .h-13 { top: 54.1%; left: 78.8%; width: 22%; height: 7%;   --rot: 8deg; }
+    /* 14. Intervención en Pueblos en Contacto Inicial... */
+    .h-14 { top: 65.2%; left: 21.7%; width: 25%; height: 9%;   --rot: -6deg; }
+    /* 15. Mitigación de Vulnerabilidades... */
+    .h-15 { top: 65.4%; left: 79.4%; width: 23%; height: 10%;  --rot: 6deg; }
 
     /* ============================================================
        MODAL — overlay y caja de contenido
@@ -197,14 +200,12 @@
 <!-- ============================================================
      INFOGRAFÍA — imagen base + hotspots clickeables
      ============================================================ -->
-<div class="infografia">
+<div class="infografia"
+     role="img"
+     aria-label="Árbol de los Principios que rigen la actuación con Pueblos Indígenas víctimas del conflicto armado — Reglamentación Decreto Ley 4633 de 2011">
 
-  <!-- Imagen original sin modificar -->
-  <img
-    class="arbol-img"
-    src="arbol.png"
-    alt="Árbol de los Principios que rigen la actuación con Pueblos Indígenas víctimas del conflicto armado — Reglamentación Decreto Ley 4633 de 2011"
-  >
+  <!-- Lienzo: capa 1 (ilustración) + capa 2 (textos) -->
+  <canvas id="lienzo" width="768" height="1376" aria-hidden="true"></canvas>
 
   <!-- Hotspot 1: Otros Principios Rectores -->
   <button class="hotspot h-1"
@@ -311,6 +312,33 @@
 </div>
 
 <script>
+  // ============================================================
+  // RENDER DEL LIENZO — dos capas dibujadas en orden
+  // ============================================================
+  const canvas = document.getElementById('lienzo');
+  const ctx = canvas.getContext('2d');
+
+  function cargarImagen(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload  = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  Promise.all([
+    cargarImagen('capa1_arbol.png'),
+    cargarImagen('capa2_textos.png')
+  ]).then(([arbol, textos]) => {
+    ctx.drawImage(arbol, 0, 0, 768, 1376); // capa 1: ilustración
+    // capa 2 es PNG sin alpha (fondo blanco). Multiply hace que el blanco
+    // se vuelva neutro y sólo los pixeles oscuros del texto se impriman.
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(textos, 0, 0, 768, 1376); // capa 2: textos
+    ctx.globalCompositeOperation = 'source-over';
+  });
+
   // ============================================================
   // DATOS — descripciones de los 15 principios (texto literal)
   // ============================================================
