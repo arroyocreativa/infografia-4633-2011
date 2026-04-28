@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Principios — Decreto Ley 4633 de 2011</title>
+  <style>
+    /* ============================================================
+       RESET Y BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #c8e6c9;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       CONTENEDOR PRINCIPAL — imagen base + hotspots superpuestos
+       ============================================================ */
+    .infografia {
+      position: relative;
+      width: 100%;
+      max-width: 768px;
+    }
+
+    /* Imagen base: la gráfica original, escala al 100% del ancho */
+    .arbol-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* ============================================================
+       HOTSPOTS — botones transparentes sobre cada hoja
+       Posicionados con % respecto a la imagen (768 × 1376 px)
+       top/left apuntan al centroide de la hoja
+       transform: translate(-50%, -50%) centra el botón ahí
+       ============================================================ */
+    .hotspot {
+      position: absolute;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+      transition: background 180ms ease-out,
+                  box-shadow 180ms ease-out,
+                  transform 180ms cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+
+    .hotspot:hover,
+    .hotspot:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55),
+                  0 0 12px 4px rgba(255, 255, 255, 0.12);
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1.05);
+      outline: none;
+    }
+    .hotspot:focus-visible {
+      box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1B4D2E;
+    }
+
+    /* ── Posición y tamaño de cada hoja (centroide + dimensiones) ── */
+    /* top/left = centroide de la hoja en % de 768×1376               */
+    /* width/height = tamaño del hotspot en % del contenedor           */
+
+    /* 1. Otros Principios Rectores — copa superior grande */
+    .h-1  { top: 10%;   left: 50%;   width: 43%; height: 11%;  --rot: 0deg; }
+    /* 2. Libre Determinación — nivel alto, centro-izquierda */
+    .h-2  { top: 17%;   left: 36%;   width: 22%; height: 5%;   --rot: -5deg; }
+    /* 3. Respeto a la Ley de Origen... — nivel alto, extremo izquierdo */
+    .h-3  { top: 19%;   left: 18%;   width: 27%; height: 8.5%; --rot: -12deg; }
+    /* 4. Interculturalidad — nivel alto, extremo derecho */
+    .h-4  { top: 17.5%; left: 80%;   width: 25%; height: 6.5%; --rot: 10deg; }
+    /* 5. Buena Fe — nivel medio-alto, centro-izquierda */
+    .h-5  { top: 24.5%; left: 35%;   width: 17%; height: 4.5%; --rot: -6deg; }
+    /* 6. Acción sin Daño — nivel medio-alto, centro-derecha */
+    .h-6  { top: 24.5%; left: 56%;   width: 19%; height: 6%;   --rot: 5deg; }
+    /* 7. Identidad Cultural — nivel medio, extremo izquierdo */
+    .h-7  { top: 31%;   left: 15%;   width: 22%; height: 4.5%; --rot: -12deg; }
+    /* 8. Pro Derechos Humanos de los Pueblos Indígenas — centro */
+    .h-8  { top: 35.5%; left: 60%;   width: 23%; height: 7.5%; --rot: 0deg; }
+    /* 9. Corresponsabilidad — nivel medio, extremo derecho */
+    .h-9  { top: 31%;   left: 81%;   width: 22%; height: 5%;   --rot: 12deg; }
+    /* 10. Oralidad — nivel medio-bajo, extremo izquierdo */
+    .h-10 { top: 38%;   left: 13%;   width: 17%; height: 4.5%; --rot: -8deg; }
+    /* 11. Colaboración y Coordinación — nivel medio-bajo, derecha */
+    .h-11 { top: 37.5%; left: 81%;   width: 24%; height: 5.8%; --rot: 8deg; }
+    /* 12. Comunicación Plena — nivel bajo, izquierda */
+    .h-12 { top: 44%;   left: 15%;   width: 23%; height: 4.5%; --rot: -10deg; }
+    /* 13. Convivencia y No Repetición — nivel bajo, derecha */
+    .h-13 { top: 43.5%; left: 81%;   width: 24%; height: 5.8%; --rot: 10deg; }
+    /* 14. Intervención en Pueblos en Contacto Inicial... — base izquierda */
+    .h-14 { top: 56%;   left: 17%;   width: 27%; height: 8.4%; --rot: -8deg; }
+    /* 15. Mitigación de Vulnerabilidades... — base derecha */
+    .h-15 { top: 56.5%; left: 83%;   width: 27%; height: 8.7%; --rot: 8deg; }
+
+    /* ============================================================
+       MODAL — overlay y caja de contenido
+       ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 200ms ease-out;
+      z-index: 100;
+    }
+    .modal-overlay[hidden] { display: none; }
+    .modal-overlay.open    { opacity: 1; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      padding: 32px 32px 28px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border-top: 6px solid #1B4D2E;
+      transform: scale(0.95);
+      transition: transform 200ms ease-out;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+
+    .modal h2 {
+      color: #1B4D2E;
+      font-size: clamp(17px, 2.4vw, 22px);
+      font-weight: 700;
+      line-height: 1.25;
+      padding-right: 40px;
+      margin-bottom: 16px;
+    }
+    .modal p {
+      color: #333;
+      font-size: clamp(14px, 1.5vw, 16px);
+      line-height: 1.65;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: #f0f0f0;
+      color: #555;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 150ms, color 150ms;
+    }
+    .modal-close:hover,
+    .modal-close:focus-visible {
+      background: #1B4D2E;
+      color: #fff;
+      outline: none;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 480px) {
+      .modal { padding: 24px 18px 20px; border-radius: 12px; }
+    }
+
+    /* Movimiento reducido */
+    @media (prefers-reduced-motion: reduce) {
+      .hotspot,
+      .modal-overlay,
+      .modal { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     INFOGRAFÍA — imagen base + hotspots clickeables
+     ============================================================ -->
+<div class="infografia">
+
+  <!-- Imagen original sin modificar -->
+  <img
+    class="arbol-img"
+    src="arbol.png"
+    alt="Árbol de los Principios que rigen la actuación con Pueblos Indígenas víctimas del conflicto armado — Reglamentación Decreto Ley 4633 de 2011"
+  >
+
+  <!-- Hotspot 1: Otros Principios Rectores -->
+  <button class="hotspot h-1"
+    data-id="otros-principios"
+    aria-label="Otros Principios Rectores — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 2: Libre Determinación -->
+  <button class="hotspot h-2"
+    data-id="libre-determinacion"
+    aria-label="Libre Determinación — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 3: Respeto a la Ley de Origen... -->
+  <button class="hotspot h-3"
+    data-id="respeto-ley-origen"
+    aria-label="Respeto a la Ley de Origen, Ley Natural, Derecho Mayor y Derecho Propio — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 4: Interculturalidad -->
+  <button class="hotspot h-4"
+    data-id="interculturalidad"
+    aria-label="Interculturalidad — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 5: Buena Fe -->
+  <button class="hotspot h-5"
+    data-id="buena-fe"
+    aria-label="Buena Fe — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 6: Acción sin Daño -->
+  <button class="hotspot h-6"
+    data-id="accion-sin-dano"
+    aria-label="Acción sin Daño — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 7: Identidad Cultural -->
+  <button class="hotspot h-7"
+    data-id="identidad-cultural"
+    aria-label="Identidad Cultural — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 8: Pro Derechos Humanos de los Pueblos Indígenas -->
+  <button class="hotspot h-8"
+    data-id="pro-derechos-humanos"
+    aria-label="Pro Derechos Humanos de los Pueblos Indígenas — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 9: Corresponsabilidad -->
+  <button class="hotspot h-9"
+    data-id="corresponsabilidad"
+    aria-label="Corresponsabilidad — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 10: Oralidad -->
+  <button class="hotspot h-10"
+    data-id="oralidad"
+    aria-label="Oralidad — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 11: Colaboración y Coordinación -->
+  <button class="hotspot h-11"
+    data-id="colaboracion-coordinacion"
+    aria-label="Colaboración y Coordinación — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 12: Comunicación Plena -->
+  <button class="hotspot h-12"
+    data-id="comunicacion-plena"
+    aria-label="Comunicación Plena — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 13: Convivencia y No Repetición -->
+  <button class="hotspot h-13"
+    data-id="convivencia-no-repeticion"
+    aria-label="Convivencia y No Repetición — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 14: Intervención en Pueblos en Contacto Inicial y Contacto Reciente -->
+  <button class="hotspot h-14"
+    data-id="intervencion-contacto"
+    aria-label="Intervención en Pueblos en Contacto Inicial y Contacto Reciente — haz clic para ver la descripción">
+  </button>
+
+  <!-- Hotspot 15: Mitigación de Vulnerabilidades... -->
+  <button class="hotspot h-15"
+    data-id="mitigacion-vulnerabilidades"
+    aria-label="Mitigación de Vulnerabilidades para Pueblos en Contacto Inicial y Contacto Reciente — haz clic para ver la descripción">
+  </button>
+
+</div>
+<!-- /infografia -->
+
+<!-- ============================================================
+     MODAL — se rellena dinámicamente al hacer clic en una hoja
+     ============================================================ -->
+<div class="modal-overlay" id="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-close" id="modal-close" aria-label="Cerrar">×</button>
+    <h2 id="modal-title"></h2>
+    <p id="modal-body"></p>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // DATOS — descripciones de los 15 principios (texto literal)
+  // ============================================================
+  const principios = {
+    "respeto-ley-origen": {
+      titulo: "Respeto a la Ley de Origen, Ley Natural, Derecho Mayor y Derecho Propio",
+      descripcion: "Las reglas propias de cada pueblo indígena —su derecho ancestral— prevalecen como referente. La reglamentación no reemplaza esos sistemas de conocimiento; los respeta y los articula. No puedes actuar desde la lógica exclusiva del derecho ordinario cuando trabajas con comunidades indígenas."
+    },
+    "pro-derechos-humanos": {
+      titulo: "Pro Derechos Humanos de los Pueblos Indígenas",
+      descripcion: "Ante cualquier duda en la interpretación, se aplica el estándar más alto de protección. La igualdad material exige tratar diferente a quienes están en condiciones diferentes."
+    },
+    "identidad-cultural": {
+      titulo: "Identidad Cultural",
+      descripcion: "La interpretación de cualquier medida de atención o reparación debe basarse en los sistemas de conocimiento propios de cada pueblo: su cosmogonía, sus formas de entender el territorio, el cuerpo, el tiempo y la naturaleza. Un mismo programa puede y debe implementarse de manera diferente según el pueblo con quien se trabaje."
+    },
+    "interculturalidad": {
+      titulo: "Interculturalidad",
+      descripcion: "Las relaciones entre instituciones y pueblos indígenas deben tejerse de manera horizontal y equitativa —de gobierno a gobierno— sin que ninguna cultura se imponga sobre la otra. Escuchar antes de proponer, concertar antes de ejecutar."
+    },
+    "oralidad": {
+      titulo: "Oralidad",
+      descripcion: "Los Sistemas de Conocimientos Propios y Ancestrales de los pueblos indígenas viven en la memoria colectiva, en la palabra de los mayores, en los cantos y en las asambleas. Los procedimientos institucionales deben reconocer la palabra hablada como fuente válida de información, prueba y acuerdo."
+    },
+    "comunicacion-plena": {
+      titulo: "Comunicación Plena",
+      descripcion: "No hay decisión libre sin información completa y comprensible. Todos los miembros de una comunidad deben poder entender plenamente lo que se les propone, en su propia lengua, con intérpretes reconocidos por la misma comunidad. Entregar un documento en español a una comunidad que habla nasa yuwe no cumple este principio."
+    },
+    "corresponsabilidad": {
+      titulo: "Corresponsabilidad",
+      descripcion: "La responsabilidad de garantizar los derechos de las víctimas indígenas es coordinada, concurrente, subsidiaria y complementaria entre todas las instituciones del SNARIV. Ningún funcionario puede señalar a otra entidad como único responsable y desentenderse."
+    },
+    "colaboracion-coordinacion": {
+      titulo: "Colaboración y Coordinación",
+      descripcion: "Las entidades del SNARIV deben coordinar activamente con las autoridades indígenas —tradicionales, jurisdiccionales, político-administrativas y espirituales— en todos los procesos. Se convoca a quien la comunidad reconoce como su autoridad, respetando su estructura organizativa propia."
+    },
+    "convivencia-no-repeticion": {
+      titulo: "Convivencia y No Repetición",
+      descripcion: "No se trata solo de evitar que se repita el hecho victimizante puntual, sino de contribuir a eliminar las formas históricas de opresión y discriminación que lo hicieron posible. El trabajo de cada contratista o funcionario tiene un impacto que va más allá del proyecto inmediato."
+    },
+    "intervencion-contacto": {
+      titulo: "Intervención en Pueblos en Contacto Inicial y Contacto Reciente",
+      descripcion: "Cualquier intervención debe hacerse en coordinación con las organizaciones y autoridades indígenas. Debe evitarse el asistencialismo que genera dependencias nocivas y que se impone sobre las prácticas culturales y ancestrales. Actuar con extrema precaución no es opcional."
+    },
+    "mitigacion-vulnerabilidades": {
+      titulo: "Mitigación de Vulnerabilidades para Pueblos en Contacto Inicial y Contacto Reciente",
+      descripcion: "Antes de implementar cualquier medida, se deben analizar las vulnerabilidades inmunológicas, territoriales, socioculturales y políticas del pueblo con quien se trabaja. La concertación con las comunidades y sus organizaciones es obligatoria."
+    },
+    "libre-determinacion": {
+      titulo: "Libre Determinación",
+      descripcion: "Los pueblos indígenas tienen el derecho de decidir su propio destino. Ninguna medida de reparación puede imponerse; debe garantizar la autonomía, la unidad colectiva y la identidad cultural de cada pueblo y de cada persona individualmente considerada."
+    },
+    "buena-fe": {
+      titulo: "Buena Fe",
+      descripcion: "Se presumen como ciertas las declaraciones y pruebas aportadas por los pueblos y personas indígenas. La carga de la prueba se invierte: es la entidad pública quien debe demostrar que los hechos narrados no son ciertos. Las declaraciones de autoridades propias gozan de la misma presunción."
+    },
+    "accion-sin-dano": {
+      titulo: "Acción sin Daño",
+      descripcion: "Antes de actuar, identifica los impactos negativos potenciales. Si no sabes si tu intervención puede causar daño, detente, analiza y concerta."
+    },
+    "otros-principios": {
+      titulo: "Otros Principios Rectores",
+      descripcion: "Cláusula de cierre y ampliación: incorpora todos los principios generales y derechos de los Pueblos Indígenas consagrados en el Decreto Ley 4633 de 2011 y demás normas sectoriales relacionadas. El catálogo de principios no es cerrado."
+    }
+  };
+
+  // ============================================================
+  // LÓGICA DEL MODAL
+  // ============================================================
+  const overlay   = document.getElementById('modal-overlay');
+  const titleEl   = document.getElementById('modal-title');
+  const bodyEl    = document.getElementById('modal-body');
+  const closeBtn  = document.getElementById('modal-close');
+  let lastTrigger = null;
+
+  function openModal(id) {
+    const data = principios[id];
+    if (!data) return;
+    lastTrigger = document.activeElement;
+    titleEl.textContent = data.titulo;
+    bodyEl.textContent  = data.descripcion;
+    overlay.hidden = false;
+    requestAnimationFrame(() => {
+      overlay.classList.add('open');
+      closeBtn.focus();
+    });
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      overlay.removeEventListener('transitionend', finish);
+      overlay.hidden = true;
+      if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+    };
+    overlay.addEventListener('transitionend', finish);
+    // Fallback para prefers-reduced-motion y pestañas en background
+    setTimeout(finish, 250);
+  }
+
+  // Conectar cada hotspot
+  document.querySelectorAll('.hotspot').forEach(btn => {
+    btn.addEventListener('click', () => openModal(btn.dataset.id));
+  });
+
+  // Cerrar con click en overlay, botón × o ESC
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  closeBtn.addEventListener('click', closeModal);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !overlay.hidden) closeModal();
+  });
+</script>
+
+</body>
+</html>
